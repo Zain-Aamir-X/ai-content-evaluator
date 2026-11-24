@@ -1,22 +1,41 @@
 document.addEventListener('DOMContentLoaded', () => {
     
     const submitBtn = document.getElementById('submitBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const sampleBtn = document.getElementById('sampleBtn');
     const resultsSection = document.getElementById('resultsSection');
 
+    // 1. Load Sample Text
+    sampleBtn.addEventListener('click', function() {
+        fetch('/api/sample')
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'success') {
+                    document.getElementById('textInput').value = data.text;
+                }
+            });
+    });
+
+    // 2. Clear Button
+    clearBtn.addEventListener('click', function() {
+        document.getElementById('textInput').value = '';
+        document.getElementById('fileInput').value = '';
+        resultsSection.style.display = 'none';
+        resultsSection.innerHTML = '';
+    });
+
+    // 3. Submit Evaluation
     submitBtn.addEventListener('click', function() {
         const textInput = document.getElementById('textInput').value.trim();
         const fileInput = document.getElementById('fileInput').files[0];
         
-        // 1. Validate input (ensure user provided text or a file)
         if (!textInput && !fileInput) {
             alert("Please paste some text or upload a file first.");
             return;
         }
 
-        // 2. Prepare the data payload
         const formData = new FormData();
         if (fileInput) {
-            // Check file size (5MB = 5 * 1024 * 1024 bytes)
             if (fileInput.size > 5 * 1024 * 1024) {
                 alert("Error: File is too large. Maximum size is 5MB.");
                 return;
@@ -26,124 +45,105 @@ document.addEventListener('DOMContentLoaded', () => {
             formData.append('text', textInput);
         }
 
-        // 3. Set Loading State
+        // Loading State
         const originalBtnText = submitBtn.innerHTML;
-        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...';
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
         submitBtn.disabled = true;
         
-        // Hide old results and show a loading message
         resultsSection.style.display = 'block';
         resultsSection.innerHTML = `
-            <div class="text-center my-4">
-                <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
-                <p class="mt-3 text-muted">Analyzing content for developmental suitability...</p>
+            <div class="text-center my-5">
+                <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+                <p class="mt-3 text-muted fw-bold">Running BERT and XGBoost Models...</p>
             </div>
         `;
 
-        // 4. Send to backend API
         fetch('/api/evaluate', {
             method: 'POST',
-            body: formData // Fetch automatically sets multipart/form-data headers
+            body: formData
         })
         .then(response => response.json())
         .then(data => {
-            // Reset button state
             submitBtn.innerHTML = originalBtnText;
             submitBtn.disabled = false;
 
-            // 5. Handle the Response
             if (data.status === 'success') {
                 const res = data.results;
                 
-                // Helper function to determine badge color based on the label
-                const getBadgeClass = (label) => {
-                    if (label === 'Appropriate') return 'bg-success';
-                    if (label === 'Borderline') return 'bg-warning text-dark';
-                    return 'bg-danger'; // Inappropriate
+                // Helper for icons and colors
+                const getCardData = (label) => {
+                    if (label === 'Appropriate') return { bg: 'success', icon: 'fa-circle-check', text: 'Appropriate' };
+                    if (label === 'Borderline') return { bg: 'warning', icon: 'fa-triangle-exclamation', text: 'Borderline' };
+                    if (label === 'Possible Concern') return { bg: 'warning', icon: 'fa-triangle-exclamation', text: 'Possible Concern' };
+                    return { bg: 'danger', icon: 'fa-circle-xmark', text: 'Inappropriate' };
                 };
 
-                // Build the 4-domain Results Dashboard
+                // Calculate Overall Verdict
+                const flags = [res.linguistic.label, res.cognitive.label, res.socio_emotional.label, res.moral.label];
+                let verdictColor = 'success';
+                let verdictIcon = 'fa-shield-check';
+                let verdictMsg = '✅ Likely Appropriate: This content appears safe for early childhood.';
+
+                if (flags.includes('Inappropriate')) {
+                    verdictColor = 'danger';
+                    verdictIcon = 'fa-shield-halved';
+                    verdictMsg = '❌ High Concern: This content has significant developmental issues.';
+                } else if (flags.includes('Borderline') || flags.includes('Possible Concern')) {
+                    verdictColor = 'warning';
+                    verdictIcon = 'fa-shield-exclamation';
+                    verdictMsg = '⚠️ Teacher Review Required: This content has some areas of concern.';
+                }
+
+                // Build Dashboard
                 resultsSection.innerHTML = `
-                    <div class="alert alert-success mt-4 shadow-sm">
-                        <h4 class="alert-heading">✅ Evaluation Complete!</h4>
-                        <p class="mb-0">Report ID: #${data.report_id} | Saved to database successfully.</p>
+                    <!-- Overall Verdict -->
+                    <div class="alert alert-${verdictColor} shadow-sm d-flex justify-content-between align-items-center mt-4">
+                        <div>
+                            <h4 class="alert-heading fw-bold mb-1"><i class="fa-solid ${verdictIcon}"></i> Overall Assessment</h4>
+                            <p class="mb-0">${verdictMsg}</p>
+                        </div>
+                        <button class="btn btn-outline-dark btn-sm no-print" onclick="window.print()">
+                            <i class="fa-solid fa-print"></i> Print Report
+                        </button>
                     </div>
                     
-                    <div class="row mt-3">
-                        <!-- Linguistic Domain -->
-                        <div class="col-md-6 mb-3">
-                            <div class="card h-100 border-start border-5 border-primary shadow-sm">
-                                <div class="card-body">
-                                    <h5 class="card-title text-primary">Linguistic Appropriateness</h5>
-                                    <span class="badge ${getBadgeClass(res.linguistic.label)} mb-2 px-3 py-2 fs-6">${res.linguistic.label}</span>
-                                    <p class="card-text text-muted small mt-2">${res.linguistic.feedback}</p>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <!-- Cognitive Domain -->
-                        <div class="col-md-6 mb-3">
-                            <div class="card h-100 border-start border-5 border-info shadow-sm">
-                                <div class="card-body">
-                                    <h5 class="card-title text-info">Cognitive Appropriateness</h5>
-                                    <span class="badge ${getBadgeClass(res.cognitive.label)} mb-2 px-3 py-2 fs-6">${res.cognitive.label}</span>
-                                    <p class="card-text text-muted small mt-2">${res.cognitive.feedback}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Socio-Emotional Domain -->
-                        <div class="col-md-6 mb-3">
-                            <div class="card h-100 border-start border-5 border-success shadow-sm">
-                                <div class="card-body">
-                                    <h5 class="card-title text-success">Socio-Emotional Suitability</h5>
-                                    <span class="badge ${getBadgeClass(res.socio_emotional.label)} mb-2 px-3 py-2 fs-6">${res.socio_emotional.label}</span>
-                                    <p class="card-text text-muted small mt-2">${res.socio_emotional.feedback}</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Moral Domain -->
-                        <div class="col-md-6 mb-3">
-                            <div class="card h-100 border-start border-5 border-secondary shadow-sm">
-                                <div class="card-body">
-                                    <h5 class="card-title text-secondary">Moral Safety</h5>
-                                    <span class="badge ${getBadgeClass(res.moral.label)} mb-2 px-3 py-2 fs-6">${res.moral.label}</span>
-                                    <p class="card-text text-muted small mt-2">${res.moral.feedback}</p>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="row">
+                        ${createCard('Linguistic', res.linguistic, getCardData(res.linguistic.label), 'fa-book-open', 'primary')}
+                        ${createCard('Cognitive', res.cognitive, getCardData(res.cognitive.label), 'fa-brain', 'info')}
+                        ${createCard('Socio-Emotional', res.socio_emotional, getCardData(res.socio_emotional.label), 'fa-heart', 'success')}
+                        ${createCard('Moral Safety', res.moral, getCardData(res.moral.label), 'fa-scale-balanced', 'secondary')}
                     </div>
                 `;
             } else {
-                // Handle API Errors (e.g., wrong file type, extraction failure)
-                resultsSection.innerHTML = `
-                    <div class="alert alert-danger mt-4 shadow-sm">
-                        <h4 class="alert-heading">❌ Evaluation Failed</h4>
-                        <p class="mb-0">${data.message}</p>
-                    </div>
-                `;
+                resultsSection.innerHTML = `<div class="alert alert-danger mt-4">❌ Evaluation Failed: ${data.message}</div>`;
             }
         })
         .catch(error => {
-            // Handle Network/Server Errors
             console.error('Error:', error);
             submitBtn.innerHTML = originalBtnText;
             submitBtn.disabled = false;
-            
-            resultsSection.innerHTML = `
-                <div class="alert alert-danger mt-4 shadow-sm">
-                    <h4 class="alert-heading">❌ Network Error</h4>
-                    <p class="mb-0">Could not connect to the server. Please try again later.</p>
-                </div>
-            `;
+            resultsSection.innerHTML = `<div class="alert alert-danger mt-4">❌ Network Error. Please try again.</div>`;
         });
     });
-});
 
-document.getElementById('clearBtn').addEventListener('click', function() {
-    document.getElementById('textInput').value = '';
-    document.getElementById('fileInput').value = '';
-    document.getElementById('resultsSection').style.display = 'none';
-    document.getElementById('resultsSection').innerHTML = '';
+    // Helper function to generate HTML for a single card
+    function createCard(title, data, cardData, icon, borderColor) {
+        return `
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-start border-5 border-${borderColor} shadow-sm">
+                    <div class="card-body position-relative">
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <h5 class="card-title text-${borderColor} mb-0">
+                                <i class="fa-solid ${icon} me-2"></i>${title}
+                            </h5>
+                            <span class="badge bg-${cardData.bg} px-3 py-2 fs-6 rounded-pill">
+                                <i class="fa-solid ${cardData.icon} me-1"></i> ${cardData.text}
+                            </span>
+                        </div>
+                        <p class="card-text text-muted small mt-3">${data.feedback}</p>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
 });

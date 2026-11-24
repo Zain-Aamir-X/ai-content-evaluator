@@ -8,3 +8,27 @@ body {
 textarea {
     resize: none;
 }
+
+@media print {
+    /* Hide unnecessary elements */
+    nav, footer, #evaluationForm, #clearBtn, #sampleBtn, .no-print {
+        display: none !important;
+    }
+    
+    /* Ensure the results expand to full page */
+    body {
+        background-color: white !important;
+    }
+    
+    .card {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        page-break-inside: avoid;
+    }
+    
+    /* Force colors to print */
+    .badge {
+        border: 1px solid black !important;
+        color: black !important;
+    }
+}

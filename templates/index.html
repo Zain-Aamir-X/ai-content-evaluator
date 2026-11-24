@@ -8,6 +8,9 @@
     <!-- Bootstrap CSS for styling -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
     <!-- Custom CSS -->
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
@@ -17,6 +20,7 @@
     <nav class="navbar navbar-dark bg-primary shadow-sm">
         <div class="container">
             <span class="navbar-brand mb-0 h1">
+                <i class="fa-solid fa-shield-halved me-2"></i>
                 <strong>AI Content Evaluator</strong> <span class="fs-6 fw-normal ms-2">| Early Childhood Learning</span>
             </span>
         </div>
@@ -25,7 +29,7 @@
     <!-- Main Content -->
     <div class="container mt-5 mb-4 flex-grow-1">
         <div class="row justify-content-center">
-            <div class="col-md-9 col-lg-8">
+            <div class="col-md-10 col-lg-8">
                 
                 <!-- Input Card -->
                 <div class="card shadow-sm border-0">
@@ -37,13 +41,20 @@
                         
                         <form id="evaluationForm">
                             <!-- Text Input -->
-                            <div class="mb-3">
+                            <div class="mb-2">
                                 <label for="textInput" class="form-label fw-bold">Paste Text Here:</label>
-                                <textarea class="form-control" id="textInput" rows="5" placeholder="Paste your AI-generated story, lesson plan, or reading passage here..."></textarea>
+                                <textarea class="form-control" id="textInput" rows="6" placeholder="Paste your AI-generated story, lesson plan, or reading passage here..."></textarea>
                             </div>
                             
+                            <!-- Load Sample Button -->
+                            <div class="text-end mb-3">
+                                <button type="button" class="btn btn-link text-decoration-none p-0" id="sampleBtn">
+                                    <i class="fa-solid fa-wand-magic-sparkles text-warning"></i> Load Sample Text
+                                </button>
+                            </div>
+
                             <!-- Divider -->
-                            <div class="text-center text-muted my-3 fw-bold">— OR —</div>
+                            <div class="text-center text-muted my-2 fw-bold">— OR —</div>
 
                             <!-- File Input -->
                             <div class="mb-4">
@@ -55,10 +66,10 @@
                             <!-- Action Buttons -->
                             <div class="d-flex gap-2">
                                 <button type="button" class="btn btn-primary btn-lg flex-grow-1" id="submitBtn">
-                                    Evaluate Content
+                                    <i class="fa-solid fa-microscope me-2"></i> Evaluate Content
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary btn-lg" id="clearBtn">
-                                    Clear
+                                    <i class="fa-solid fa-eraser me-2"></i> Clear
                                 </button>
                             </div>
                         </form>

@@ -62,6 +62,12 @@ def health_check():
     """Simple endpoint to test if backend is running."""
     return jsonify({"status": "success", "message": "Backend is running perfectly."})
 
+@app.route('/api/sample', methods=['GET'])
+def get_sample():
+    sample_text = """Once upon a time, there was a little rabbit named Peter. Peter loved to play in the garden, but his mother told him not to go into Mr. McGregor's yard. Peter did not listen. He squeezed under the gate and ate some carrots. Suddenly, Mr. McGregor saw him! Peter ran as fast as he could, leaving his tiny blue jacket behind. He learned that it is important to listen to his mother."""
+    
+    return jsonify({"status": "success", "text": sample_text})
+
 @app.route('/api/evaluate', methods=['POST'])
 def evaluate_content():
     """
