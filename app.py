@@ -2,7 +2,8 @@ from flask import Flask, render_template, jsonify, request
 import os
 from werkzeug.utils import secure_filename
 from werkzeug.exceptions import RequestEntityTooLarge
-from utils.processor import process_file, mock_evaluate_text
+from utils.processor import process_file
+from utils.ml_engine import evaluate_content as real_evaluate
 from models import db, Content, EvaluationReport
 
 app = Flask(__name__)
@@ -111,9 +112,8 @@ def evaluate_content():
     if not extracted_text:
         return jsonify({"status": "error", "message": "Could not extract text. The file might be empty or corrupted."})
 
-    # --- STEP B: Get Mock ML Results ---
-    # (On Day 5, this will be replaced by your actual ML models)
-    ml_results = mock_evaluate_text(extracted_text)
+    # --- STEP B: Get Real ML Results ---
+    ml_results = real_evaluate(extracted_text)
 
     # --- STEP C: Save to Database ---
     try:

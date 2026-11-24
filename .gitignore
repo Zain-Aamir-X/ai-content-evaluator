@@ -1,9 +1,37 @@
+# Python Virtual Environment
 venv/
+env/
+.venv/
+
+# Python Cache
 __pycache__/
 *.pyc
-.env
-.DS_Store
-ml_models/*.bin
-ml_models/*.safetensors
-uploads/
+*.pyo
+*.pyd
+.pytest_cache/
+
+# Flask & Database
 instance/
+*.db
+*.sqlite3
+
+# ML Models (Too large for GitHub)
+ml_models/
+*.joblib
+*.pkl
+*.json  
+*.safetensors
+*.bin
+*.h5
+
+# Uploaded Files (Temporary files from users)
+uploads/
+
+# Environment Variables
+.env
+
+# IDE & OS Files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
