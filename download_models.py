@@ -13,7 +13,7 @@ def download_and_extract():
         return
 
     print("⏳ Downloading models from Google Drive...")
-    url = f"https://drive.google.com/uc?id={1k2XP0INH4pL4GC_sOPoNfwGFDM6LIgaM}"
+    url = f"https://drive.google.com/uc?id={FILE_ID}"
     gdown.download(url, DESTINATION, quiet=False)
 
     print("📦 Extracting models...")
