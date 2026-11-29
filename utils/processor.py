@@ -1,6 +1,6 @@
 import os
 import re
-import fitz
+import pymupdf as fitz
 import docx
 import random
 
