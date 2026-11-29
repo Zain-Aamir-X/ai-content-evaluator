@@ -161,10 +161,4 @@ def evaluate_content():
 # 5. Run the App
 # ==========================================
 if __name__ == '__main__':
-    # 1. Download models if they don't exist
-    from download_models import download_and_extract
-    download_and_extract()
-    
-    # 2. Use the port assigned by the cloud provider (Render)
-    port = int(os.environ.get("PORT", 5000))
-    app.run(host='0.0.0.0', port=port, debug=False)
+    app.run(debug=True, port=5000)
